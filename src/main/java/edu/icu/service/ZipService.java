@@ -170,10 +170,36 @@ public class ZipService {
             reportCsv.append("log_id,student_id,status,match_score,override_reason,timestamp\n");
 
             for (Submission sub : flaggedList) {
-                reportCsv.append(String.format("%d,%s,%s,%.2f,,%s\n",
+                String reason = sub.getOverrideReason() == null ? "" : sub.getOverrideReason();
+                reportCsv.append(String.format("%d,%s,%s,%.2f,\"%s\",%s\n",
                         sub.getId(), sub.getStudentId(), sub.getStatus(),
-                        sub.getMatchScore(), sub.getTimestamp()));
+                        sub.getMatchScore(), reason.replace("\"", "\"\""), sub.getTimestamp()));
+
+                String folder = "case_" + sub.getId() + "_" + sub.getStudentId() + "/";
+                Student student = db.findStudentById(sub.getStudentId());
+                StringBuilder caseInfo = new StringBuilder();
+                caseInfo.append("Log ID: ").append(sub.getId()).append("\n");
+                caseInfo.append("Student ID: ").append(sub.getStudentId()).append("\n");
+                if (student != null) {
+                    caseInfo.append("Name: ").append(student.getFirstName()).append(" ")
+                            .append(student.getLastName()).append("\n");
+                    caseInfo.append("Email: ").append(student.getEmail()).append("\n");
+                }
+                caseInfo.append("Section: ").append(sub.getSection() == null ? "" : sub.getSection()).append("\n");
+                caseInfo.append("Result: ").append(sub.getStatus()).append("\n");
+                caseInfo.append(String.format("Score: %.2f%n", sub.getMatchScore()));
+                caseInfo.append("Reason: ").append(reason).append("\n");
+                caseInfo.append("Logged at: ").append(sub.getTimestamp()).append("\n");
+                addZipEntry(zos, folder + "case.txt", caseInfo.toString().getBytes(StandardCharsets.UTF_8));
+
+                if (student != null) {
+                    addFileToZip(zos, folder + "reference_", student.getRefImagePath());
+                }
+                addFileToZip(zos, folder + "capture_", sub.getLiveImagePath());
             }
+
+            addZipEntry(zos, "export_info.txt", ("Exported at: " + LocalDateTime.now()
+                    .format(DateTimeFormatter.ISO_LOCAL_DATE_TIME) + "\n").getBytes(StandardCharsets.UTF_8));
 
             ZipEntry reportEntry = new ZipEntry("ocs_flagged_report.csv");
             zos.putNextEntry(reportEntry);
@@ -182,5 +208,19 @@ public class ZipService {
         }
 
         return exportZipPath.toAbsolutePath().toString();
+    }
+
+    private static void addZipEntry(ZipOutputStream zos, String name, byte[] data) throws IOException {
+        zos.putNextEntry(new ZipEntry(name));
+        zos.write(data);
+        zos.closeEntry();
+    }
+
+    private static void addFileToZip(ZipOutputStream zos, String prefix, String filePath) throws IOException {
+        if (filePath == null || filePath.isBlank() || !Files.isRegularFile(Paths.get(filePath))) {
+            return;
+        }
+        Path file = Paths.get(filePath);
+        addZipEntry(zos, prefix + file.getFileName(), Files.readAllBytes(file));
     }
 }

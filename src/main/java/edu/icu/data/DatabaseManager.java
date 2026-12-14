@@ -136,6 +136,24 @@ public class DatabaseManager {
         return results;
     }
 
+    public Student findStudentById(String studentId) {
+        String sql = "SELECT student_id, first_name, last_name, email, section, ref_image_path FROM students WHERE student_id = ?;";
+        try (Connection conn = DriverManager.getConnection(dbUrl);
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, studentId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return new Student(rs.getString("student_id"), rs.getString("first_name"),
+                            rs.getString("last_name"), rs.getString("email"),
+                            rs.getString("section"), rs.getString("ref_image_path"));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error querying student record: " + e.getMessage(), e);
+        }
+        return null;
+    }
+
     public int logSubmission(String studentId, String section, String status, double matchScore,
                              String overrideReason, String liveImagePath) {
         String sql = """
