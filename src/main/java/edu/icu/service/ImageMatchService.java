@@ -6,7 +6,7 @@ import java.nio.file.Files;
 import java.util.Arrays;
 
 public class ImageMatchService {
-    public static final double MATCH_THRESHOLD = 0.75;
+    public static final double MATCH_THRESHOLD = 0.85;
 
     /**
      * Compares the reference image file against a provided live capture image file.
@@ -54,6 +54,6 @@ public class ImageMatchService {
     }
 
     public boolean isMatchPassed(double score) {
-        return score > MATCH_THRESHOLD;
+        return score >= MATCH_THRESHOLD;
     }
 }

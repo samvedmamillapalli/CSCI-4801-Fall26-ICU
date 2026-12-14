@@ -6,14 +6,21 @@ import edu.icu.model.Submission;
 import edu.icu.service.ImageMatchService;
 import edu.icu.service.ZipService;
 
+import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Scanner;
+import java.util.Set;
 
 public class Main {
     private static final String DB_PATH = "icu.db";
     private static final String STORAGE_DIR = "icu_data";
+    private static final Set<String> loggedThisSession = new HashSet<>();
+    private static final String GREEN = "\u001B[32m";
+    private static final String YELLOW = "\u001B[33m";
+    private static final String RESET = "\u001B[0m";
 
     public static void main(String[] args) {
         DatabaseManager db = new DatabaseManager(DB_PATH);
@@ -116,11 +123,28 @@ public class Main {
         System.out.printf("Computed Image Similarity Score: %.2f (Threshold: %.2f)%n",
                 score, ImageMatchService.MATCH_THRESHOLD);
 
-        if (matchService.isMatchPassed(score)) {
+        boolean alreadyLogged = loggedThisSession.contains(selectedStudent.getStudentId());
+        if (alreadyLogged) {
+            System.out.println("Student ID already logged in this session.");
+        }
+
+        if (matchService.isMatchPassed(score) && !alreadyLogged) {
             int logId = db.logSubmission(selectedStudent.getStudentId(), selectedStudent.getSection(), "ACCEPTED", score, null, liveImagePath);
-            System.out.println("VERIFICATION PASSED -> Submission ACCEPTED (Log #" + logId + ").");
+            System.out.println(GREEN + "RESULT: Match" + RESET + " -> Submission ACCEPTED (Log #" + logId + ").");
         } else {
-            System.out.println("VERIFICATION FLAGGED -> Score below threshold (" + ImageMatchService.MATCH_THRESHOLD + ").");
+            String reviewReason;
+            if (liveImagePath.isEmpty()) {
+                reviewReason = "No camera: visual check needed";
+            } else if (new File(liveImagePath).length() == 0) {
+                reviewReason = "Face not detected";
+            } else if (selectedStudent.getRefImagePath().isEmpty()) {
+                reviewReason = "No photo on file";
+            } else if (!matchService.isMatchPassed(score)) {
+                reviewReason = "Face does not match photo on file";
+            } else {
+                reviewReason = "Student ID already logged in this session";
+            }
+            System.out.println(YELLOW + "RESULT: Review - " + reviewReason + RESET);
             System.out.print("Do you want to perform a Manual Override? (y/n): ");
             String overrideChoice = scanner.nextLine().trim().toLowerCase();
 
@@ -134,6 +158,7 @@ public class Main {
                 System.out.println("SUBMISSION FLAGGED -> Logged for OCS review (Log #" + logId + ").");
             }
         }
+        loggedThisSession.add(selectedStudent.getStudentId());
     }
 
     private static void handleViewLogs(DatabaseManager db) {
