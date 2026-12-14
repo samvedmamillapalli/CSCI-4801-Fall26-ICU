@@ -46,6 +46,10 @@ public class DatabaseManager {
              Statement stmt = conn.createStatement()) {
             stmt.execute(createStudentsTable);
             stmt.execute(createSubmissionsTable);
+            try {
+                stmt.execute("ALTER TABLE submissions ADD COLUMN section TEXT");
+            } catch (SQLException ignored) {
+            }
         } catch (SQLException e) {
             throw new RuntimeException("Failed to initialize SQLite database: " + e.getMessage(), e);
         }
@@ -74,6 +78,15 @@ public class DatabaseManager {
             pstmt.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("Error saving student record: " + e.getMessage(), e);
+        }
+    }
+
+    public void deleteAllStudents() {
+        try (Connection conn = DriverManager.getConnection(dbUrl);
+             Statement stmt = conn.createStatement()) {
+            stmt.execute("DELETE FROM students;");
+        } catch (SQLException e) {
+            throw new RuntimeException("Error clearing student records: " + e.getMessage(), e);
         }
     }
 
@@ -124,11 +137,11 @@ public class DatabaseManager {
         return results;
     }
 
-    public int logSubmission(String studentId, String status, double matchScore,
+    public int logSubmission(String studentId, String section, String status, double matchScore,
                              String overrideReason, String liveImagePath) {
         String sql = """
-            INSERT INTO submissions (student_id, status, match_score, override_reason, live_image_path, timestamp)
-            VALUES (?, ?, ?, ?, ?, ?);
+            INSERT INTO submissions (student_id, status, match_score, override_reason, live_image_path, timestamp, section)
+            VALUES (?, ?, ?, ?, ?, ?, ?);
             """;
         String now = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
 
@@ -140,6 +153,7 @@ public class DatabaseManager {
             pstmt.setString(4, overrideReason);
             pstmt.setString(5, liveImagePath);
             pstmt.setString(6, now);
+            pstmt.setString(7, section);
             pstmt.executeUpdate();
 
             try (ResultSet keys = pstmt.getGeneratedKeys()) {
@@ -155,7 +169,7 @@ public class DatabaseManager {
 
     public List<Submission> getAllSubmissions() {
         List<Submission> list = new ArrayList<>();
-        String sql = "SELECT id, student_id, status, match_score, override_reason, live_image_path, timestamp FROM submissions ORDER BY id ASC;";
+        String sql = "SELECT id, student_id, status, match_score, override_reason, live_image_path, timestamp, section FROM submissions ORDER BY id ASC;";
 
         try (Connection conn = DriverManager.getConnection(dbUrl);
              Statement stmt = conn.createStatement();
@@ -168,7 +182,8 @@ public class DatabaseManager {
                         rs.getDouble("match_score"),
                         rs.getString("override_reason"),
                         rs.getString("live_image_path"),
-                        rs.getString("timestamp")
+                        rs.getString("timestamp"),
+                        rs.getString("section")
                 ));
             }
         } catch (SQLException e) {
@@ -180,7 +195,7 @@ public class DatabaseManager {
     public List<Submission> getFlaggedOrOverriddenSubmissions() {
         List<Submission> list = new ArrayList<>();
         String sql = """
-            SELECT id, student_id, status, match_score, override_reason, live_image_path, timestamp
+            SELECT id, student_id, status, match_score, override_reason, live_image_path, timestamp, section
             FROM submissions
             WHERE status IN ('FLAGGED', 'ACCEPTED_WITH_OVERRIDE')
             ORDER BY id ASC;
@@ -197,7 +212,8 @@ public class DatabaseManager {
                         rs.getDouble("match_score"),
                         rs.getString("override_reason"),
                         rs.getString("live_image_path"),
-                        rs.getString("timestamp")
+                        rs.getString("timestamp"),
+                        rs.getString("section")
                 ));
             }
         } catch (SQLException e) {

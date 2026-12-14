@@ -59,8 +59,7 @@ public class Main {
         System.out.print("Enter path to roster ZIP file (e.g., sample_usb/roster.zip): ");
         String path = scanner.nextLine();
         try {
-            int count = zipService.importRosterZip(path);
-            System.out.println("SUCCESS: Imported " + count + " student records into local SQLite database.");
+            System.out.println("SUCCESS: " + zipService.importRosterZip(path));
         } catch (Exception e) {
             System.out.println("ERROR importing roster: " + e.getMessage());
         }
@@ -118,7 +117,7 @@ public class Main {
                 score, ImageMatchService.MATCH_THRESHOLD);
 
         if (matchService.isMatchPassed(score)) {
-            int logId = db.logSubmission(selectedStudent.getStudentId(), "ACCEPTED", score, null, liveImagePath);
+            int logId = db.logSubmission(selectedStudent.getStudentId(), selectedStudent.getSection(), "ACCEPTED", score, null, liveImagePath);
             System.out.println("VERIFICATION PASSED -> Submission ACCEPTED (Log #" + logId + ").");
         } else {
             System.out.println("VERIFICATION FLAGGED -> Score below threshold (" + ImageMatchService.MATCH_THRESHOLD + ").");
@@ -128,10 +127,10 @@ public class Main {
             if (overrideChoice.equals("y")) {
                 System.out.print("Enter mandatory override justification reason: ");
                 String reason = scanner.nextLine().trim();
-                int logId = db.logSubmission(selectedStudent.getStudentId(), "ACCEPTED_WITH_OVERRIDE", score, reason, liveImagePath);
+                int logId = db.logSubmission(selectedStudent.getStudentId(), selectedStudent.getSection(), "ACCEPTED_WITH_OVERRIDE", score, reason, liveImagePath);
                 System.out.println("OVERRIDE LOGGED -> Submission ACCEPTED_WITH_OVERRIDE (Log #" + logId + ").");
             } else {
-                int logId = db.logSubmission(selectedStudent.getStudentId(), "FLAGGED", score, "Operator declined override", liveImagePath);
+                int logId = db.logSubmission(selectedStudent.getStudentId(), selectedStudent.getSection(), "FLAGGED", score, "Operator declined override", liveImagePath);
                 System.out.println("SUBMISSION FLAGGED -> Logged for OCS review (Log #" + logId + ").");
             }
         }
