@@ -110,13 +110,14 @@ public class Main {
         System.out.print("Enter path to live capture image file (or press Enter to skip image): ");
         String liveImagePath = scanner.nextLine().trim();
 
-        if (!liveImagePath.isEmpty() && !Files.exists(Paths.get(liveImagePath))) {
+        while (!liveImagePath.isEmpty() && !Files.exists(Paths.get(liveImagePath))) {
             System.out.print("Image file not found. Would you like to retry entering the path? (y/n): ");
             String retry = scanner.nextLine().trim().toLowerCase();
-            if (retry.equals("y")) {
-                System.out.println("Retry unavailable in current session. Exiting intake...");
+            if (!retry.equals("y")) {
+                return;
             }
-            return;
+            System.out.print("Enter path to live capture image file (or press Enter to skip image): ");
+            liveImagePath = scanner.nextLine().trim();
         }
 
         double score = matchService.computeSimilarityScore(selectedStudent.getRefImagePath(), liveImagePath);
