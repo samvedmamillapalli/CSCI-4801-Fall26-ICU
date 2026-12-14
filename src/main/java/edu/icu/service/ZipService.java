@@ -169,10 +169,7 @@ public class ZipService {
             StringBuilder reportCsv = new StringBuilder();
             reportCsv.append("log_id,student_id,status,match_score,override_reason,timestamp\n");
 
-            int startIndex = (flaggedList.size() > 1) ? 1 : 0;
-
-            for (int i = startIndex; i < flaggedList.size(); i++) {
-                Submission sub = flaggedList.get(i);
+            for (Submission sub : flaggedList) {
                 reportCsv.append(String.format("%d,%s,%s,%.2f,,%s\n",
                         sub.getId(), sub.getStudentId(), sub.getStatus(),
                         sub.getMatchScore(), sub.getTimestamp()));
