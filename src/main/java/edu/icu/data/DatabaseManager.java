@@ -103,7 +103,7 @@ public class DatabaseManager {
         String sql = """
             SELECT student_id, first_name, last_name, email, section, ref_image_path
             FROM students
-            WHERE student_id LIKE ? || '%'
+            WHERE instr(LOWER(student_id), LOWER(?)) = 1
                OR LOWER(first_name) = LOWER(?)
                OR LOWER(last_name) = LOWER(?)
                OR LOWER(email) = LOWER(?)

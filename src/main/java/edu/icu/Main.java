@@ -121,8 +121,10 @@ public class Main {
         }
 
         double score = matchService.computeSimilarityScore(selectedStudent.getRefImagePath(), liveImagePath);
-        System.out.printf("Computed Image Similarity Score: %.2f (Threshold: %.2f)%n",
-                score, ImageMatchService.MATCH_THRESHOLD);
+        if (!liveImagePath.isEmpty() && new File(liveImagePath).length() > 0) {
+            System.out.printf("Computed Image Similarity Score: %.2f (Threshold: %.2f)%n",
+                    score, ImageMatchService.MATCH_THRESHOLD);
+        }
 
         boolean alreadyLogged = loggedThisSession.contains(selectedStudent.getStudentId());
         if (alreadyLogged) {
