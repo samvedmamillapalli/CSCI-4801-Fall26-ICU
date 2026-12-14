@@ -148,10 +148,18 @@ public class Main {
             System.out.println(YELLOW + "RESULT: Review - " + reviewReason + RESET);
             System.out.print("Do you want to perform a Manual Override? (y/n): ");
             String overrideChoice = scanner.nextLine().trim().toLowerCase();
+            while (!overrideChoice.equals("y") && !overrideChoice.equals("n")) {
+                System.out.print("Please answer y or n. Do you want to perform a Manual Override? (y/n): ");
+                overrideChoice = scanner.nextLine().trim().toLowerCase();
+            }
 
             if (overrideChoice.equals("y")) {
                 System.out.print("Enter mandatory override justification reason: ");
                 String reason = scanner.nextLine().trim();
+                while (reason.isEmpty()) {
+                    System.out.print("Reason cannot be blank. Enter mandatory override justification reason: ");
+                    reason = scanner.nextLine().trim();
+                }
                 int logId = db.logSubmission(selectedStudent.getStudentId(), selectedStudent.getSection(), "ACCEPTED_WITH_OVERRIDE", score, reason, liveImagePath);
                 System.out.println("OVERRIDE LOGGED -> Submission ACCEPTED_WITH_OVERRIDE (Log #" + logId + ").");
             } else {
