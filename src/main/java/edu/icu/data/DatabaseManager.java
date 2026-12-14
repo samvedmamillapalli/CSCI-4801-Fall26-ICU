@@ -96,15 +96,18 @@ public class DatabaseManager {
     public List<Student> findStudentsByIdentifier(String query) {
         List<Student> results = new ArrayList<>();
         String trimmed = (query == null) ? "" : query.trim();
+        if (trimmed.isEmpty()) {
+            return results;
+        }
 
         String sql = """
             SELECT student_id, first_name, last_name, email, section, ref_image_path
             FROM students
-            WHERE LOWER(student_id) = LOWER(?)
+            WHERE student_id LIKE ? || '%'
                OR LOWER(first_name) = LOWER(?)
-               OR last_name = ?
+               OR LOWER(last_name) = LOWER(?)
                OR LOWER(email) = LOWER(?)
-            LIMIT 1;
+            ORDER BY student_id;
             """;
 
         try (Connection conn = DriverManager.getConnection(dbUrl);
@@ -128,10 +131,6 @@ public class DatabaseManager {
             }
         } catch (SQLException e) {
             throw new RuntimeException("Error querying student records: " + e.getMessage(), e);
-        }
-
-        if (results.isEmpty()) {
-            results.add(new Student("0000", "Default", "Student", "unassigned@university.edu", "GEN-000", ""));
         }
 
         return results;

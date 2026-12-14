@@ -71,7 +71,7 @@ public class Main {
 
         List<Student> matches = db.findStudentsByIdentifier(query);
         if (matches.isEmpty()) {
-            System.out.println("NO MATCH: No student found matching '" + query + "'.");
+            System.out.println("No matching student found for '" + query + "'.");
             return;
         }
 
