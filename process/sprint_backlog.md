@@ -16,3 +16,4 @@
 | T-12 | Fix documented bugs (stretch) | PB-2 | Krivan, Samved | 1 day | Fixed bugs pass retest, merged after report is done | Completed |
 | T-13 | Test cases: Image Match | PB-1 | Samved | 2 hr | Cases written, run, results recorded | Completed |
 | T-14 | Test cases: Session Logs | PB-1 | Krivan | 2 hr | Cases written, run, results recorded | Completed |
+| T-15 | Write retest results document | PB-2 | Krivan | 1 hr | Before/after results for all 31 tests and fix commit for each defect, uploaded to Canvas | In progress |
